@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Planificateur de repas nutritionnels - Organisez vos repas sainement">
+    <title>Mon Planificateur Nutritionnel</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #e1f5fe 100%);
+            color: #2e7d32;
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+
+        /* ===== NAVIGATION PAGES (HIDDEN SYSTEM) ===== */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== LANDING PAGE - GRID CARDS ===== */
+        .meal-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (min-width: 600px) {
+            .meal-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 900px) {
+            .meal-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .meal-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 2px solid transparent;
+        }
+
+        .meal-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(76, 175, 80, 0.2);
+            border-color: #4CAF50;
+        }
+
+        .meal-card:active {
+            transform: translateY(-4px);
+        }
+
+        .meal-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .meal-card h2 {
+            font-size: 1.4rem;
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .meal-card p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* ===== CATEGORY PAGE ===== */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            color: #2e7d32;
+            border: 2px solid #4CAF50;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: #4CAF50;
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .category-title {
+            font-size: 1.6rem;
+            color: #2e7d32;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        /* ===== SEARCH BAR ===== */
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            font-size: 1rem;
+            border: 2px solid #4CAF50;
+            border-radius: 25px;
+            background: white;
+            color: #2e7d32;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 0 4px rgba(33, 150, 243, 0.1);
+        }
+
+        .search-box::placeholder {
+            color: #999;
+        }
+
+        /* ===== MACRO SECTIONS ===== */
+        .macro-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-left: 5px solid #4CAF50;
+        }
+
+        .macro-section.glucides {
+            border-left-color: #FF9800;
+        }
+
+        .macro-section.lipides {
+            border-left-color: #2196F3;
+        }
+
+        .macro-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .macro-icon {
+            font-size: 2rem;
+        }
+
+        .macro-header h3 {
+            font-size: 1.3rem;
+            color: #2e7d32;
+        }
+
+        .default-food {
+            background: linear-gradient(135deg, #f1f8e9 0%, #e8f5e9 100%);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 2px dashed #4CAF50;
+        }
+
+        .default-food strong {
+            display: block;
+            color: #2e7d32;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .default-food small {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        /* ===== DROPDOWN ALTERNATIVES ===== */
+        .alternatives-toggle {
+            width: 100%;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0.9rem 1.2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .alternatives-toggle:hover {
+            background: #45a049;
+            transform: scale(1.02);
+        }
+
+        .alternatives-toggle:active {
+            transform: scale(0.98);
+        }
+
+        .arrow {
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .alternatives-toggle.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        .alternatives-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            margin-top: 1rem;
+        }
+
+        .alternatives-list.open {
+            max-height: 500px;
+        }
+
+        .food-item {
+            background: #f5f5f5;
+            padding: 0.9rem 1rem;
+            margin-bottom: 0.6rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .food-item:hover {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+            transform: translateX(5px);
+        }
+
+        .food-item-icon {
+            font-size: 1.5rem;
+        }
+
+        .food-item-content {
+            flex: 1;
+        }
+
+        .food-item-name {
+            font-weight: 600;
+            color: #2e7d32;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .food-item-info {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #666;
+            margin-top: 3rem;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== RESPONSIVE UTILITIES ===== */
+        @media (max-width: 599px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .meal-card {
+                padding: 1.5rem 1rem;
+            }
+
+            .meal-icon {
+                font-size: 3rem;
+            }
+
+            .category-title {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* ===== ACCESSIBILITY ===== */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        /* ===== SCROLL SMOOTH ===== */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <h1>🌿 Mon Planificateur Nutritionnel</h1>
+        <p>Organisez vos repas sainement et simplement</p>
+    </header>
+
+    <!-- LANDING PAGE -->
+    <div id="landing-page" class="page active">
+        <div class="container">
+            <div class="meal-grid">
+                <!-- Petit déjeuner -->
+                <div class="meal-card" onclick="navigateTo('petit-dejeuner')" role="button" tabindex="0" aria-label="Accéder au petit déjeuner">
+                    <span class="meal-icon">🌅</span>
+                    <h2>Petit déjeuner</h2>
+                    <p>Commencez votre journée avec énergie</p>
+                </div>
+
+                <!-- Déjeuner -->
+                <div class="meal-card" onclick="navigateTo('dejeuner')" role="button" tabindex="0" aria-label="Accéder au déjeuner">
+                    <span class="meal-icon">☀️</span>
+                    <h2>Déjeuner</h2>
+                    <p>Un repas équilibré pour tenir jusqu'au soir</p>
+                </div>
+
+                <!-- Souper -->
+                <div class="meal-card" onclick="navigateTo('souper')" role="button" tabindex="0" aria-label="Accéder au souper">
+                    <span class="meal-icon">🌙</span>
+                    <h2>Souper</h2>
+                    <p>Terminez la journée en légèreté</p>
+                </div>
+
+                <!-- En-cas -->
+                <div class="meal-card" onclick="navigateTo('en-cas')" role="button" tabindex="0" aria-label="Accéder aux en-cas">
+                    <span class="meal-icon">🍎</span>
+                    <h2>En-cas</h2>
+                    <p>Des collations saines pour vos pauses</p>
+                </div>
+
+                <!-- Boissons -->
+                <div class="meal-card" onclick="navigateTo('boissons')" role="button" tabindex="0" aria-label="Accéder aux boissons">
+                    <span class="meal-icon">💧</span>
+                    <h2>Boissons</h2>
+                    <p>Hydratez-vous intelligemment</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PETIT DÉJEUNER PAGE -->
+    <div id="petit-dejeuner" class="page">
+        <div class="container">
+            <button class="back-btn" onclick="navigateTo('landing-page')">
+                ← Retour
+            </button>
+
+            <h2 class="category-title">
+                <span>🌅</span> Petit déjeuner
+            </h2>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Rechercher un aliment..."
+                       oninput="searchFood('petit-dejeuner', this.value)"
+                       aria-label="Rechercher un aliment du petit déjeuner">
+            </div>
+
+            <!-- Protéines -->
+            <section class="macro-section proteines">
+                <div class="macro-header">
+                    <span class="macro-icon">🥚</span>
+                    <h3>Protéines</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Œufs brouillés</strong>
+                    <small>Recommandation : 2 œufs (12g protéines)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('petit-dejeuner-proteines')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="petit-dejeuner-proteines" class="alternatives-list">
+                    <div class="food-item" data-name="yaourt grec">
+                        <span class="food-item-icon">🥛</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Yaourt grec</span>
+                            <span class="food-item-info">150g - 15g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="fromage cottage">
+                        <span class="food-item-icon">🧀</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Fromage cottage</span>
+                            <span class="food-item-info">100g - 11g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="saumon fumé">
+                        <span class="food-item-icon">🐟</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Saumon fumé</span>
+                            <span class="food-item-info">50g - 10g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="tofu brouillé">
+                        <span class="food-item-icon">🌱</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Tofu brouillé</span>
+                            <span class="food-item-info">100g - 8g protéines</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Glucides -->
+            <section class="macro-section glucides">
+                <div class="macro-header">
+                    <span class="macro-icon">🍞</span>
+                    <h3>Glucides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Pain complet grillé</strong>
+                    <small>Recommandation : 2 tranches (30g glucides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('petit-dejeuner-glucides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="petit-dejeuner-glucides" class="alternatives-list">
+                    <div class="food-item" data-name="flocons d'avoine">
+                        <span class="food-item-icon">🌾</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Flocons d'avoine</span>
+                            <span class="food-item-info">50g - 32g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="banane">
+                        <span class="food-item-icon">🍌</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Banane</span>
+                            <span class="food-item-info">1 moyenne - 27g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="muesli">
+                        <span class="food-item-icon">🥣</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Muesli</span>
+                            <span class="food-item-info">50g - 35g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="pain de seigle">
+                        <span class="food-item-icon">🍞</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Pain de seigle</span>
+                            <span class="food-item-info">2 tranches - 28g glucides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lipides -->
+            <section class="macro-section lipides">
+                <div class="macro-header">
+                    <span class="macro-icon">🥑</span>
+                    <h3>Lipides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Avocat</strong>
+                    <small>Recommandation : 1/2 avocat (15g lipides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('petit-dejeuner-lipides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="petit-dejeuner-lipides" class="alternatives-list">
+                    <div class="food-item" data-name="beurre d'amande">
+                        <span class="food-item-icon">🥜</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Beurre d'amande</span>
+                            <span class="food-item-info">1 c. à soupe - 9g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="noix">
+                        <span class="food-item-icon">🌰</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Noix</span>
+                            <span class="food-item-info">30g - 18g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="graines de chia">
+                        <span class="food-item-icon">🌱</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Graines de chia</span>
+                            <span class="food-item-info">15g - 5g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="huile d'olive">
+                        <span class="food-item-icon">🫒</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Huile d'olive</span>
+                            <span class="food-item-info">1 c. à soupe - 14g lipides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- DÉJEUNER PAGE -->
+    <div id="dejeuner" class="page">
+        <div class="container">
+            <button class="back-btn" onclick="navigateTo('landing-page')">
+                ← Retour
+            </button>
+
+            <h2 class="category-title">
+                <span>☀️</span> Déjeuner
+            </h2>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Rechercher un aliment..."
+                       oninput="searchFood('dejeuner', this.value)"
+                       aria-label="Rechercher un aliment du déjeuner">
+            </div>
+
+            <!-- Protéines -->
+            <section class="macro-section proteines">
+                <div class="macro-header">
+                    <span class="macro-icon">🍗</span>
+                    <h3>Protéines</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Poulet grillé</strong>
+                    <small>Recommandation : 150g (31g protéines)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('dejeuner-proteines')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="dejeuner-proteines" class="alternatives-list">
+                    <div class="food-item" data-name="saumon">
+                        <span class="food-item-icon">🐟</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Saumon</span>
+                            <span class="food-item-info">150g - 25g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="boeuf maigre">
+                        <span class="food-item-icon">🥩</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Boeuf maigre</span>
+                            <span class="food-item-info">150g - 30g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="thon">
+                        <span class="food-item-icon">🐟</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Thon</span>
+                            <span class="food-item-info">120g - 28g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="lentilles">
+                        <span class="food-item-icon">🌱</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Lentilles</span>
+                            <span class="food-item-info">200g cuites - 18g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="tempeh">
+                        <span class="food-item-icon">🌱</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Tempeh</span>
+                            <span class="food-item-info">100g - 19g protéines</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Glucides -->
+            <section class="macro-section glucides">
+                <div class="macro-header">
+                    <span class="macro-icon">🍚</span>
+                    <h3>Glucides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Riz brun</strong>
+                    <small>Recommandation : 150g cuit (35g glucides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('dejeuner-glucides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="dejeuner-glucides" class="alternatives-list">
+                    <div class="food-item" data-name="quinoa">
+                        <span class="food-item-icon">🌾</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Quinoa</span>
+                            <span class="food-item-info">150g cuit - 30g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="patate douce">
+                        <span class="food-item-icon">🍠</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Patate douce</span>
+                            <span class="food-item-info">200g - 40g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="pâtes complètes">
+                        <span class="food-item-icon">🍝</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Pâtes complètes</span>
+                            <span class="food-item-info">150g cuites - 37g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="couscous complet">
+                        <span class="food-item-icon">🌾</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Couscous complet</span>
+                            <span class="food-item-info">150g cuit - 36g glucides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lipides -->
+            <section class="macro-section lipides">
+                <div class="macro-header">
+                    <span class="macro-icon">🫒</span>
+                    <h3>Lipides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Huile d'olive</strong>
+                    <small>Recommandation : 1 c. à soupe (14g lipides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('dejeuner-lipides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="dejeuner-lipides" class="alternatives-list">
+                    <div class="food-item" data-name="avocat">
+                        <span class="food-item-icon">🥑</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Avocat</span>
+                            <span class="food-item-info">1/2 avocat - 15g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="amandes">
+                        <span class="food-item-icon">🌰</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Amandes</span>
+                            <span class="food-item-info">30g - 15g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="graines de tournesol">
+                        <span class="food-item-icon">🌻</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Graines de tournesol</span>
+                            <span class="food-item-info">30g - 14g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="huile de colza">
+                        <span class="food-item-icon">🫒</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Huile de colza</span>
+                            <span class="food-item-info">1 c. à soupe - 14g lipides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- SOUPER PAGE -->
+    <div id="souper" class="page">
+        <div class="container">
+            <button class="back-btn" onclick="navigateTo('landing-page')">
+                ← Retour
+            </button>
+
+            <h2 class="category-title">
+                <span>🌙</span> Souper
+            </h2>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Rechercher un aliment..."
+                       oninput="searchFood('souper', this.value)"
+                       aria-label="Rechercher un aliment du souper">
+            </div>
+
+            <!-- Protéines -->
+            <section class="macro-section proteines">
+                <div class="macro-header">
+                    <span class="macro-icon">🐟</span>
+                    <h3>Protéines</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Poisson blanc</strong>
+                    <small>Recommandation : 150g (28g protéines)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('souper-proteines')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="souper-proteines" class="alternatives-list">
+                    <div class="food-item" data-name="dinde">
+                        <span class="food-item-icon">🦃</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Dinde</span>
+                            <span class="food-item-info">150g - 30g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="crevettes">
+                        <span class="food-item-icon">🦐</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Crevettes</span>
+                            <span class="food-item-info">150g - 24g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="tofu ferme">
+                        <span class="food-item-icon">🌱</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Tofu ferme</span>
+                            <span class="food-item-info">150g - 12g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="oeufs">
+                        <span class="food-item-icon">🥚</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Oeufs</span>
+                            <span class="food-item-info">3 oeufs - 18g protéines</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Glucides -->
+            <section class="macro-section glucides">
+                <div class="macro-header">
+                    <span class="macro-icon">🥦</span>
+                    <h3>Glucides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Légumes vapeur</strong>
+                    <small>Recommandation : 200g (15g glucides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('souper-glucides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="souper-glucides" class="alternatives-list">
+                    <div class="food-item" data-name="brocoli">
+                        <span class="food-item-icon">🥦</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Brocoli</span>
+                            <span class="food-item-info">200g - 14g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="courge">
+                        <span class="food-item-icon">🎃</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Courge</span>
+                            <span class="food-item-info">150g - 18g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="salade verte">
+                        <span class="food-item-icon">🥗</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Salade verte</span>
+                            <span class="food-item-info">200g - 6g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="haricots verts">
+                        <span class="food-item-icon">🫛</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Haricots verts</span>
+                            <span class="food-item-info">200g - 16g glucides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lipides -->
+            <section class="macro-section lipides">
+                <div class="macro-header">
+                    <span class="macro-icon">🥑</span>
+                    <h3>Lipides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Vinaigrette maison</strong>
+                    <small>Recommandation : 2 c. à soupe (10g lipides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('souper-lipides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="souper-lipides" class="alternatives-list">
+                    <div class="food-item" data-name="huile d'olive">
+                        <span class="food-item-icon">🫒</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Huile d'olive</span>
+                            <span class="food-item-info">1 c. à soupe - 14g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="olives">
+                        <span class="food-item-icon">🫒</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Olives</span>
+                            <span class="food-item-info">50g - 5g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="graines de lin">
+                        <span class="food-item-icon">🌱</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Graines de lin</span>
+                            <span class="food-item-info">15g - 6g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="avocat">
+                        <span class="food-item-icon">🥑</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Avocat</span>
+                            <span class="food-item-info">1/4 avocat - 8g lipides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- EN-CAS PAGE -->
+    <div id="en-cas" class="page">
+        <div class="container">
+            <button class="back-btn" onclick="navigateTo('landing-page')">
+                ← Retour
+            </button>
+
+            <h2 class="category-title">
+                <span>🍎</span> En-cas
+            </h2>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Rechercher un aliment..."
+                       oninput="searchFood('en-cas', this.value)"
+                       aria-label="Rechercher un en-cas">
+            </div>
+
+            <!-- Protéines -->
+            <section class="macro-section proteines">
+                <div class="macro-header">
+                    <span class="macro-icon">🥜</span>
+                    <h3>Protéines</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Amandes</strong>
+                    <small>Recommandation : 30g (6g protéines)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('en-cas-proteines')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="en-cas-proteines" class="alternatives-list">
+                    <div class="food-item" data-name="yaourt grec">
+                        <span class="food-item-icon">🥛</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Yaourt grec</span>
+                            <span class="food-item-info">100g - 10g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="oeuf dur">
+                        <span class="food-item-icon">🥚</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Oeuf dur</span>
+                            <span class="food-item-info">1 oeuf - 6g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="houmous">
+                        <span class="food-item-icon">🌱</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Houmous</span>
+                            <span class="food-item-info">50g - 4g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="edamame">
+                        <span class="food-item-icon">🫛</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Edamame</span>
+                            <span class="food-item-info">50g - 6g protéines</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Glucides -->
+            <section class="macro-section glucides">
+                <div class="macro-header">
+                    <span class="macro-icon">🍎</span>
+                    <h3>Glucides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Pomme</strong>
+                    <small>Recommandation : 1 moyenne (25g glucides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('en-cas-glucides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="en-cas-glucides" class="alternatives-list">
+                    <div class="food-item" data-name="banane">
+                        <span class="food-item-icon">🍌</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Banane</span>
+                            <span class="food-item-info">1 moyenne - 27g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="baies">
+                        <span class="food-item-icon">🫐</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Baies (myrtilles, fraises)</span>
+                            <span class="food-item-info">100g - 12g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="orange">
+                        <span class="food-item-icon">🍊</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Orange</span>
+                            <span class="food-item-info">1 moyenne - 15g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="craquelins complets">
+                        <span class="food-item-icon">🍘</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Craquelins complets</span>
+                            <span class="food-item-info">30g - 20g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="raisins">
+                        <span class="food-item-icon">🍇</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Raisins</span>
+                            <span class="food-item-info">100g - 18g glucides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lipides -->
+            <section class="macro-section lipides">
+                <div class="macro-header">
+                    <span class="macro-icon">🥜</span>
+                    <h3>Lipides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Noix mélangées</strong>
+                    <small>Recommandation : 30g (15g lipides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('en-cas-lipides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="en-cas-lipides" class="alternatives-list">
+                    <div class="food-item" data-name="noix de cajou">
+                        <span class="food-item-icon">🥜</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Noix de cajou</span>
+                            <span class="food-item-info">30g - 13g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="chocolat noir">
+                        <span class="food-item-icon">🍫</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Chocolat noir 85%</span>
+                            <span class="food-item-info">20g - 9g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="graines de citrouille">
+                        <span class="food-item-icon">🎃</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Graines de citrouille</span>
+                            <span class="food-item-info">30g - 13g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="beurre de cacahuète">
+                        <span class="food-item-icon">🥜</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Beurre de cacahuète</span>
+                            <span class="food-item-info">1 c. à soupe - 8g lipides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- BOISSONS PAGE -->
+    <div id="boissons" class="page">
+        <div class="container">
+            <button class="back-btn" onclick="navigateTo('landing-page')">
+                ← Retour
+            </button>
+
+            <h2 class="category-title">
+                <span>💧</span> Boissons
+            </h2>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Rechercher une boisson..."
+                       oninput="searchFood('boissons', this.value)"
+                       aria-label="Rechercher une boisson">
+            </div>
+
+            <!-- Protéines -->
+            <section class="macro-section proteines">
+                <div class="macro-header">
+                    <span class="macro-icon">🥛</span>
+                    <h3>Protéines</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Lait écrémé</strong>
+                    <small>Recommandation : 250ml (8g protéines)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('boissons-proteines')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="boissons-proteines" class="alternatives-list">
+                    <div class="food-item" data-name="lait de soja">
+                        <span class="food-item-icon">🌱</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Lait de soja</span>
+                            <span class="food-item-info">250ml - 7g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="shake protéiné">
+                        <span class="food-item-icon">🥤</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Shake protéiné</span>
+                            <span class="food-item-info">250ml - 20g protéines</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="lait d'amande enrichi">
+                        <span class="food-item-icon">🥛</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Lait d'amande enrichi</span>
+                            <span class="food-item-info">250ml - 5g protéines</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Glucides -->
+            <section class="macro-section glucides">
+                <div class="macro-header">
+                    <span class="macro-icon">🍹</span>
+                    <h3>Glucides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Jus d'orange frais</strong>
+                    <small>Recommandation : 200ml (20g glucides)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('boissons-glucides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="boissons-glucides" class="alternatives-list">
+                    <div class="food-item" data-name="smoothie fruits">
+                        <span class="food-item-icon">🍓</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Smoothie fruits</span>
+                            <span class="food-item-info">250ml - 30g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="jus de pomme">
+                        <span class="food-item-icon">🍎</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Jus de pomme</span>
+                            <span class="food-item-info">200ml - 24g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="eau de coco">
+                        <span class="food-item-icon">🥥</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Eau de coco</span>
+                            <span class="food-item-info">250ml - 9g glucides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="lait au chocolat">
+                        <span class="food-item-icon">🍫</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Lait au chocolat</span>
+                            <span class="food-item-info">250ml - 26g glucides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lipides -->
+            <section class="macro-section lipides">
+                <div class="macro-header">
+                    <span class="macro-icon">🥥</span>
+                    <h3>Lipides</h3>
+                </div>
+                <div class="default-food">
+                    <strong>Eau</strong>
+                    <small>Recommandation : 250ml (0g lipides - hydratation pure)</small>
+                </div>
+                <button class="alternatives-toggle" onclick="toggleAlternatives('boissons-lipides')">
+                    <span>Voir les alternatives</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="boissons-lipides" class="alternatives-list">
+                    <div class="food-item" data-name="thé vert">
+                        <span class="food-item-icon">🍵</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Thé vert</span>
+                            <span class="food-item-info">250ml - 0g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="café noir">
+                        <span class="food-item-icon">☕</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Café noir</span>
+                            <span class="food-item-info">250ml - 0g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="infusion">
+                        <span class="food-item-icon">🫖</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Infusion</span>
+                            <span class="food-item-info">250ml - 0g lipides</span>
+                        </div>
+                    </div>
+                    <div class="food-item" data-name="eau pétillante">
+                        <span class="food-item-icon">💧</span>
+                        <div class="food-item-content">
+                            <span class="food-item-name">Eau pétillante</span>
+                            <span class="food-item-info">250ml - 0g lipides</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>🌿 Mon Planificateur Nutritionnel - Mangez sainement, vivez mieux</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">Conçu pour une nutrition équilibrée</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // ===== NAVIGATION SYSTEM =====
+        function navigateTo(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+
+            // Show target page
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // ===== TOGGLE ALTERNATIVES DROPDOWN =====
+        function toggleAlternatives(id) {
+            const list = document.getElementById(id);
+            const button = list.previousElementSibling;
+
+            if (list.classList.contains('open')) {
+                list.classList.remove('open');
+                button.classList.remove('open');
+            } else {
+                list.classList.add('open');
+                button.classList.add('open');
+            }
+        }
+
+        // ===== SEARCH FUNCTIONALITY =====
+        function searchFood(category, query) {
+            query = query.toLowerCase().trim();
+
+            // Get the category page
+            const categoryPage = document.getElementById(category);
+            if (!categoryPage) return;
+
+            // Get all food items in this category
+            const foodItems = categoryPage.querySelectorAll('.food-item');
+
+            if (query === '') {
+                // Show all items if search is empty
+                foodItems.forEach(item => {
+                    item.style.display = 'flex';
+                });
+                return;
+            }
+
+            // Filter items based on search query
+            foodItems.forEach(item => {
+                const foodName = item.getAttribute('data-name');
+                const foodText = item.querySelector('.food-item-name').textContent.toLowerCase();
+
+                if (foodName.includes(query) || foodText.includes(query)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // ===== KEYBOARD NAVIGATION FOR CARDS =====
+        document.addEventListener('DOMContentLoaded', function() {
+            const mealCards = document.querySelectorAll('.meal-card');
+
+            mealCards.forEach(card => {
+                card.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        card.click();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
